@@ -1,0 +1,13 @@
+<form>
+    <label>Email</label>
+    <input type="text" [formControl]="propEmail">
+
+    @if (propEmail.hasError('emailExists')) {
+        <p>Cet email est déjà utilisé.</p>
+    }
+
+    <label>Password</label>
+    <input type="password">
+
+    <button>S'inscrire</button>
+</form>

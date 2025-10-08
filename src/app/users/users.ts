@@ -1,6 +1,8 @@
 import { Component, inject, Injector, OnInit, runInInjectionContext } from "@angular/core";
 import { User, UserService } from "./user.service";
 import { HttpClient } from "@angular/common/http";
+import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
+import { domainValidator } from "../validators/domain";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -13,8 +15,14 @@ const toolBarConfig: any = {
 
 @Component({
     selector: 'app-users',
+    imports: [ReactiveFormsModule],
     template: `
         <button (click)="openDrawer(toolBarConfig)">test</button>
+        <p>Créer un utilisateur</p>
+        <input type="text" [formControl]="propEmail">
+        @if (propEmail.getError('domain')) {
+            <p>gmail.com est interdit</p>
+        }
         <ul>
             @for (user of users ; track user.id) {
                 <li>{{ user.name }} - {{ user.email }}</li>
@@ -27,6 +35,12 @@ export class Users {
     private injector = inject(Injector)
     users: User[] = []
     toolBarConfig = toolBarConfig
+    propEmail = new FormControl('', [
+        Validators.required,
+        domainValidator
+    ], [
+        
+    ])
 
     constructor() {
         this.userService.getUsers().subscribe((users) => {
