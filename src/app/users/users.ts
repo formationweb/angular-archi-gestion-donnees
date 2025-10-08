@@ -3,7 +3,8 @@ import { User, UserService } from "./user.service";
 import { HttpClient } from "@angular/common/http";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import { domainValidator } from "../validators/domain";
-import { STORAGE_TOKEN } from "../storage";
+import { LocalStorage, STORAGE_TOKEN } from "../storage";
+import { Title } from "@angular/platform-browser";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -31,12 +32,22 @@ const toolBarConfig: any = {
         </ul>
 
         <button (click)="addStorage()">Ajouter</button>
-    `
+        <button (click)="changeTitle()">Changer titre</button>
+    `,
+    providers: [
+        {
+            provide: STORAGE_TOKEN,
+            useClass: LocalStorage
+        }
+    ]
 })
 export class Users {
     private userService = inject(UserService)
     private injector = inject(Injector)
-    private storage = inject(STORAGE_TOKEN)
+    private storage = inject(STORAGE_TOKEN, {
+        optional: true
+    })
+    private title = inject(Title)
     users: User[] = []
     toolBarConfig = toolBarConfig
     propEmail = new FormControl('', [
@@ -63,6 +74,10 @@ export class Users {
     }
 
     async addStorage() {
-        await this.storage.put('test', 'contenu')
+        await this.storage?.put('test', 'contenu')
+    }
+
+    changeTitle() {
+        this.title.setTitle('Angular est super')
     }
 }

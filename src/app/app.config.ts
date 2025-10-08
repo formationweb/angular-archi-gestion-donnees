@@ -1,8 +1,8 @@
-import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter, TitleStrategy } from '@angular/router';
 
 import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { UserService } from './users/user.service';
 import { API_URL } from './app.tokens';
 import { GoogleAnalytics } from './analytics/google';
@@ -10,6 +10,8 @@ import { Analytics, LogAnalytics } from './analytics/abstract';
 import { Location } from '@angular/common';
 import { HttpStorage, MemoryStorage, provideStorage, STORAGE_TOKEN } from './storage';
 import { environment } from '../environments/environment';
+import { timer } from 'rxjs';
+import { CustomTitleStrategy } from './core/title.stategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,6 +22,9 @@ export const appConfig: ApplicationConfig = {
     provideStorage({
       isProd: environment.isProd
     }),
+    // provideAppInitializer(() => {
+    //   return timer(1000)
+    // }),
     {
       provide: UserService,
       useClass: UserService
@@ -38,6 +43,9 @@ export const appConfig: ApplicationConfig = {
           return new LogAnalytics()
       }
     },
-    
+    {
+      provide: TitleStrategy,
+      useClass: CustomTitleStrategy
+    }
   ]
 };
