@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { API_URL } from '../app.tokens';
 
 export interface User {
   id: number;
@@ -17,9 +18,8 @@ export interface User {
   providedIn: 'root',
 })
 export class UserService {
-  readonly url = 'https://jsonplaceholder.typicode.com/users';
-
   private http = inject(HttpClient);
+  private url = inject(API_URL) + '/users'
 
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.url);
