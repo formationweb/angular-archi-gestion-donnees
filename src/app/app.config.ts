@@ -8,6 +8,8 @@ import { API_URL } from './app.tokens';
 import { GoogleAnalytics } from './analytics/google';
 import { Analytics, LogAnalytics } from './analytics/abstract';
 import { Location } from '@angular/common';
+import { HttpStorage, MemoryStorage, provideStorage, STORAGE_TOKEN } from './storage';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,6 +17,9 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
+    provideStorage({
+      isProd: environment.isProd
+    }),
     {
       provide: UserService,
       useClass: UserService
@@ -32,6 +37,7 @@ export const appConfig: ApplicationConfig = {
           }
           return new LogAnalytics()
       }
-    }
+    },
+    
   ]
 };

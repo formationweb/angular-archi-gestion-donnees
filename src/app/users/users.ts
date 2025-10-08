@@ -3,6 +3,7 @@ import { User, UserService } from "./user.service";
 import { HttpClient } from "@angular/common/http";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import { domainValidator } from "../validators/domain";
+import { STORAGE_TOKEN } from "../storage";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -28,11 +29,14 @@ const toolBarConfig: any = {
                 <li>{{ user.name }} - {{ user.email }}</li>
             } 
         </ul>
+
+        <button (click)="addStorage()">Ajouter</button>
     `
 })
 export class Users {
     private userService = inject(UserService)
     private injector = inject(Injector)
+    private storage = inject(STORAGE_TOKEN)
     users: User[] = []
     toolBarConfig = toolBarConfig
     propEmail = new FormControl('', [
@@ -56,5 +60,9 @@ export class Users {
         runInInjectionContext(this.injector, () => {
             toolbarItem.onClick('test')
         })
+    }
+
+    async addStorage() {
+        await this.storage.put('test', 'contenu')
     }
 }
