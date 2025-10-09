@@ -1,4 +1,4 @@
-import { Component, inject, Injector, OnInit, runInInjectionContext } from "@angular/core";
+import { Component, DestroyRef, inject, Injector, OnDestroy, OnInit, runInInjectionContext } from "@angular/core";
 import { User, UserService } from "./user.service";
 import { HttpClient } from "@angular/common/http";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -7,6 +7,9 @@ import { LocalStorage, STORAGE_TOKEN } from "../storage";
 import { Title } from "@angular/platform-browser";
 import { AsyncPipe } from "@angular/common";
 import { Navbar } from "../navbar/navbar";
+import { interval, Subject, Subscription, takeUntil } from "rxjs";
+import { RouterLink } from "@angular/router";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -19,7 +22,7 @@ const toolBarConfig: any = {
 
 @Component({
     selector: 'app-users',
-    imports: [ReactiveFormsModule, AsyncPipe, Navbar],
+    imports: [ReactiveFormsModule, AsyncPipe, Navbar, RouterLink],
     template: `
         <app-navbar />
         <button (click)="openDrawer(toolBarConfig)">test</button>
@@ -36,6 +39,7 @@ const toolBarConfig: any = {
 
         <button (click)="addStorage()">Ajouter</button>
         <button (click)="changeTitle()">Changer titre</button>
+        <button routerLink="/register">S'inscrire</button>
     `,
     providers: [
         {
@@ -44,13 +48,16 @@ const toolBarConfig: any = {
         }
     ]
 })
-export class Users {
+export class Users implements OnDestroy {
     private userService = inject(UserService)
     private injector = inject(Injector)
     private storage = inject(STORAGE_TOKEN, {
         optional: true
     })
     private title = inject(Title)
+    private destroyRef = inject(DestroyRef)
+    //private destroy$ = new Subject<void>()
+
     toolBarConfig = toolBarConfig
     propEmail = new FormControl('', [
         Validators.required,
@@ -62,8 +69,17 @@ export class Users {
     users$ = this.userService.usersFiltered$
 
     constructor() {
-       this.userService.getUsers().subscribe()
+       this.userService.getUsers().pipe(
+        takeUntilDestroyed()
+       ).subscribe()
+       
     }
+
+    // ngOnInit(): void {
+    //     interval(1000).pipe(
+    //         takeUntilDestroyed(this.destroyRef)
+    //     ).subscribe()
+    // }
     
     openDrawer(toolbarItem: {
         icon?: string
@@ -86,6 +102,13 @@ export class Users {
     addUser() {
         this.userService.createUser({
             email: this.propEmail.value as string
-        }).subscribe()
+        }).pipe(
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe()
+    }
+
+    ngOnDestroy(): void {
+        // this.destroy$.next()
+        // this.destroy$.complete()
     }
 }
