@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, map, Observable, tap } from 'rxjs';
+import { BehaviorSubject, interval, map, mergeMap, Observable, switchMap, tap } from 'rxjs';
 import { API_URL } from '../app.tokens';
 
 export interface User {
@@ -27,6 +27,14 @@ export class UserService {
     return this.http.get<User[]>(this.url).pipe(
       tap((users) => {
         this._users$.next(users)
+      }),
+    )
+  }
+
+  draft() {
+    return interval(1000).pipe(
+      switchMap(() => {
+        return this.http.get<User[]>(this.url)
       })
     )
   }
