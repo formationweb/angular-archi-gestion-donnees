@@ -22,6 +22,6 @@ export class UserService {
   private url = inject(API_URL) + '/users'
 
   getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.url);
+    return this.http.get<User[]>(this.url)
   }
 }

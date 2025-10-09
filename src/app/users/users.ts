@@ -5,6 +5,7 @@ import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import { domainValidator } from "../validators/domain";
 import { LocalStorage, STORAGE_TOKEN } from "../storage";
 import { Title } from "@angular/platform-browser";
+import { AsyncPipe } from "@angular/common";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -17,7 +18,7 @@ const toolBarConfig: any = {
 
 @Component({
     selector: 'app-users',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, AsyncPipe],
     template: `
         <button (click)="openDrawer(toolBarConfig)">test</button>
         <p>Créer un utilisateur</p>
@@ -26,7 +27,7 @@ const toolBarConfig: any = {
             <p>gmail.com est interdit</p>
         }
         <ul>
-            @for (user of users ; track user.id) {
+            @for (user of users$ | async ; track user.id) {
                 <li>{{ user.name }} - {{ user.email }}</li>
             } 
         </ul>
@@ -48,7 +49,6 @@ export class Users {
         optional: true
     })
     private title = inject(Title)
-    users: User[] = []
     toolBarConfig = toolBarConfig
     propEmail = new FormControl('', [
         Validators.required,
@@ -57,12 +57,8 @@ export class Users {
         
     ])
 
-    constructor() {
-        this.userService.getUsers().subscribe((users) => {
-            this.users = users
-        })
-    }
-
+    users$ = this.userService.getUsers()
+    
     openDrawer(toolbarItem: {
         icon?: string
         value?: string,
