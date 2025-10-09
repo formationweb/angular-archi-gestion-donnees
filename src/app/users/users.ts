@@ -21,8 +21,8 @@ const toolBarConfig: any = {
     imports: [ReactiveFormsModule, AsyncPipe],
     template: `
         <button (click)="openDrawer(toolBarConfig)">test</button>
-        <p>Créer un utilisateur</p>
         <input type="text" [formControl]="propEmail">
+        <button (click)="addUser()">Créer un utilisateur</button>
         @if (propEmail.getError('domain')) {
             <p>gmail.com est interdit</p>
         }
@@ -57,7 +57,11 @@ export class Users {
         
     ])
 
-    users$ = this.userService.getUsers()
+    users$ = this.userService.users$
+
+    constructor() {
+       this.userService.getUsers().subscribe()
+    }
     
     openDrawer(toolbarItem: {
         icon?: string
@@ -75,5 +79,11 @@ export class Users {
 
     changeTitle() {
         this.title.setTitle('Angular est super')
+    }
+
+    addUser() {
+        this.userService.createUser({
+            email: this.propEmail.value as string
+        }).subscribe()
     }
 }

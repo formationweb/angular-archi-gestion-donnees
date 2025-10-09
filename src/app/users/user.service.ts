@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, map, Observable, tap } from 'rxjs';
 import { API_URL } from '../app.tokens';
 
 export interface User {
@@ -20,8 +20,25 @@ export interface User {
 export class UserService {
   private http = inject(HttpClient);
   private url = inject(API_URL) + '/users'
+  private _users$ = new BehaviorSubject<User[]>([])
+  users$ = this._users$.asObservable()
 
   getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.url)
+    return this.http.get<User[]>(this.url).pipe(
+      tap((users) => {
+        this._users$.next(users)
+      })
+    )
+  }
+
+  createUser(payload: { email: string }): Observable<User> {
+      return this.http.post<User>(this.url, payload).pipe(
+        tap((user) => {
+            this._users$.next([
+              ...this._users$.value,
+              user
+            ])
+        })
+      )
   }
 }
