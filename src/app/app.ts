@@ -4,10 +4,11 @@ import { Users } from "./users/users";
 import { APP_VERSION } from './app.tokens';
 import { Color } from './color/color';
 import { FormsModule } from '@angular/forms';
+import { Buttons } from "./buttons/buttons";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Users, Color, FormsModule],
+  imports: [RouterOutlet, Users, Color, FormsModule, Buttons],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
