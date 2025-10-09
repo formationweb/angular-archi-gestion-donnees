@@ -6,6 +6,7 @@ import { domainValidator } from "../validators/domain";
 import { LocalStorage, STORAGE_TOKEN } from "../storage";
 import { Title } from "@angular/platform-browser";
 import { AsyncPipe } from "@angular/common";
+import { Navbar } from "../navbar/navbar";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -18,8 +19,9 @@ const toolBarConfig: any = {
 
 @Component({
     selector: 'app-users',
-    imports: [ReactiveFormsModule, AsyncPipe],
+    imports: [ReactiveFormsModule, AsyncPipe, Navbar],
     template: `
+        <app-navbar />
         <button (click)="openDrawer(toolBarConfig)">test</button>
         <input type="text" [formControl]="propEmail">
         <button (click)="addUser()">Créer un utilisateur</button>
@@ -57,7 +59,7 @@ export class Users {
         
     ])
 
-    users$ = this.userService.users$
+    users$ = this.userService.usersFiltered$
 
     constructor() {
        this.userService.getUsers().subscribe()
