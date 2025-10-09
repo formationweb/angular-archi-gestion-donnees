@@ -4,7 +4,7 @@ import { provideRouter, TitleStrategy } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { UserService } from './users/user.service';
-import { API_URL } from './app.tokens';
+import { API_URL, APP_VERSION } from './app.tokens';
 import { GoogleAnalytics } from './analytics/google';
 import { Analytics, LogAnalytics } from './analytics/abstract';
 import { Location } from '@angular/common';
@@ -30,10 +30,6 @@ export const appConfig: ApplicationConfig = {
       useClass: UserService
     },
     {
-      provide: API_URL,
-      useValue: 'https://jsonplaceholder.typicode.com'
-    },
-    {
       provide: Analytics,
       useFactory() {
           const location = inject(Location)
@@ -46,6 +42,16 @@ export const appConfig: ApplicationConfig = {
     {
       provide: TitleStrategy,
       useClass: CustomTitleStrategy
+    },
+    {
+      provide: APP_VERSION,
+      useValue: '1.0.0',
+      multi: true
+    },
+    {
+      provide: APP_VERSION,
+      useValue: '2.0.0',
+      multi: true
     }
   ]
 };
