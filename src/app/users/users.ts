@@ -22,25 +22,21 @@ const toolBarConfig: any = {
 
 @Component({
     selector: 'app-users',
-    imports: [ReactiveFormsModule, AsyncPipe, Navbar, RouterLink],
+    imports: [ReactiveFormsModule, Navbar, RouterLink],
     template: `
         <app-navbar title="Mon App" />
-        <button (click)="openDrawer(toolBarConfig)">test</button>
         <input type="text" [formControl]="propEmail">
         <button (click)="addUser()">Créer un utilisateur</button>
         @if (propEmail.getError('domain')) {
             <p>gmail.com est interdit</p>
         }
         <ul>
-            @for (user of users$ | async ; track user.id) {
+            @for (user of users() ; track user.id) {
                 <li>{{ user.name }} - {{ user.email }}</li>
             } 
         </ul>
 
-        {{ count() }}
-
         <button (click)="addStorage()">Ajouter</button>
-        <button (click)="changeTitle()">Changer titre</button>
         <button routerLink="/register">S'inscrire</button>
     `,
     providers: [
@@ -50,15 +46,12 @@ const toolBarConfig: any = {
         }
     ]
 })
-export class Users implements OnDestroy {
+export class Users  {
     private userService = inject(UserService)
-    private injector = inject(Injector)
     private storage = inject(STORAGE_TOKEN, {
         optional: true
     })
-    private title = inject(Title)
     private destroyRef = inject(DestroyRef)
-    //private destroy$ = new Subject<void>()
 
     toolBarConfig = toolBarConfig
     propEmail = new FormControl('', [
@@ -68,46 +61,16 @@ export class Users implements OnDestroy {
         
     ])
 
-    users$ = this.userService.usersFiltered$
-    count = signal(0)
+    users = this.userService.usersFiltered
 
     constructor() {
        this.userService.getUsers().pipe(
         takeUntilDestroyed()
        ).subscribe()
-       setInterval(() => {
-        // this.count.set(this.count() + 1)
-        this.count.update(count => count + 1)
-       }, 1000)
-        effect(() => {
-            console.log(this.count())
-        })
-    }
-
-
-
-    // ngOnInit(): void {
-    //     interval(1000).pipe(
-    //         takeUntilDestroyed(this.destroyRef)
-    //     ).subscribe()
-    // }
-    
-    openDrawer(toolbarItem: {
-        icon?: string
-        value?: string,
-        onClick: (value: string) => {}
-    }) {
-        runInInjectionContext(this.injector, () => {
-            toolbarItem.onClick('test')
-        })
     }
 
     async addStorage() {
         await this.storage?.put('test', 'contenu')
-    }
-
-    changeTitle() {
-        this.title.setTitle('Angular est super')
     }
 
     addUser() {
@@ -116,10 +79,5 @@ export class Users implements OnDestroy {
         }).pipe(
             takeUntilDestroyed(this.destroyRef)
         ).subscribe()
-    }
-
-    ngOnDestroy(): void {
-        // this.destroy$.next()
-        // this.destroy$.complete()
     }
 }
