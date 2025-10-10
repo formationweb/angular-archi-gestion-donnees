@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Injector, OnDestroy, OnInit, runInInjectionContext } from "@angular/core";
+import { Component, DestroyRef, effect, inject, Injector, OnDestroy, OnInit, runInInjectionContext, signal } from "@angular/core";
 import { User, UserService } from "./user.service";
 import { HttpClient } from "@angular/common/http";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -24,7 +24,7 @@ const toolBarConfig: any = {
     selector: 'app-users',
     imports: [ReactiveFormsModule, AsyncPipe, Navbar, RouterLink],
     template: `
-        <app-navbar />
+        <app-navbar title="Mon App" />
         <button (click)="openDrawer(toolBarConfig)">test</button>
         <input type="text" [formControl]="propEmail">
         <button (click)="addUser()">Créer un utilisateur</button>
@@ -36,6 +36,8 @@ const toolBarConfig: any = {
                 <li>{{ user.name }} - {{ user.email }}</li>
             } 
         </ul>
+
+        {{ count() }}
 
         <button (click)="addStorage()">Ajouter</button>
         <button (click)="changeTitle()">Changer titre</button>
@@ -67,13 +69,22 @@ export class Users implements OnDestroy {
     ])
 
     users$ = this.userService.usersFiltered$
+    count = signal(0)
 
     constructor() {
        this.userService.getUsers().pipe(
         takeUntilDestroyed()
        ).subscribe()
-       
+       setInterval(() => {
+        // this.count.set(this.count() + 1)
+        this.count.update(count => count + 1)
+       }, 1000)
+        effect(() => {
+            console.log(this.count())
+        })
     }
+
+
 
     // ngOnInit(): void {
     //     interval(1000).pipe(
