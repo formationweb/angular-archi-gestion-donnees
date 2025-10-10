@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, Input, linkedSignal, OnChanges, OnInit, signal, SimpleChanges } from '@angular/core';
+import { Component, computed, effect, inject, input, Input, linkedSignal, OnChanges, OnInit, signal, SimpleChanges, untracked } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UserService } from '../users/user.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -40,6 +40,12 @@ export class Navbar {
   extSelected = linkedSignal(() => this.qp()?.ext ?? '')
 
   constructor() {
+    effect(() => {
+      // const search = untracked(this.search)
+      // if (search) {
+      //   this.search.set('aa')
+      // }
+    })
     effect(() => {
       this.userService.setSearch(this.search(), this.extSelected())
     })
