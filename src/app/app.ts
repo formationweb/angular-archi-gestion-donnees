@@ -5,10 +5,11 @@ import { APP_VERSION } from './app.tokens';
 import { Color } from './color/color';
 import { FormsModule } from '@angular/forms';
 import { Buttons } from "./buttons/buttons";
+import { Video } from "./video/video";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Users, Color, FormsModule, Buttons],
+  imports: [RouterOutlet, Users, Color, FormsModule, Buttons, Video],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

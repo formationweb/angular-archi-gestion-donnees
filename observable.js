@@ -1,6 +1,8 @@
-import { AsyncSubject, BehaviorSubject, combineLatest, delay, forkJoin, interval, map, mergeMap, Observable, of, ReplaySubject, share, shareReplay, Subject, switchMap, take, timer } from "rxjs"
+import { AsyncSubject, BehaviorSubject, combineLatest, delay, forkJoin, interval, map, merge, mergeMap, Observable, of, ReplaySubject, share, shareReplay, Subject, switchMap, take, timer, withLatestFrom } from "rxjs"
 
-const ob$1 = interval(1000).pipe(take(1))
-const ob$2 = of(1, 2)
+const fast$ = interval(1000)
+const slow$ = interval(2000)
 
-forkJoin([ ob$1, ob$2 ]).subscribe(console.log)
+click$.pipe(withLatestFrom(count$)).subscribe((array) => {
+    console.log(array)
+})
