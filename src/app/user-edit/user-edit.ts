@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, model, numberAttribute, output, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, model, numberAttribute, output, resource, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { User, UserService } from '../users/user.service';
@@ -16,6 +16,7 @@ export class UserEdit {
   private userService = inject(UserService)
   id = input.required<string>()
 
+  userName = linkedSignal(() => this.user.value().name)
   name = model('')
 
   onEdit = output()
@@ -34,7 +35,17 @@ export class UserEdit {
 
   loading = computed(() => this.user.isLoading())
 
+  constructor() {
+    effect(() => {
+       console.log(this.userName())
+    })
+  }
+
   edit() {
+    this.userName.set(this.name())
+    setTimeout(() => {
+      this.user.reload()
+    }, 2000)
     this.onEdit.emit()
   }
 }
