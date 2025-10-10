@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, Injector, OnDestroy, OnInit, runInInjectionContext, signal } from "@angular/core";
+import { Component, computed, DestroyRef, effect, inject, Injector, OnDestroy, OnInit, runInInjectionContext, signal } from "@angular/core";
 import { User, UserService } from "./user.service";
 import { HttpClient } from "@angular/common/http";
 import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -7,8 +7,8 @@ import { LocalStorage, STORAGE_TOKEN } from "../storage";
 import { Title } from "@angular/platform-browser";
 import { AsyncPipe } from "@angular/common";
 import { Navbar } from "../navbar/navbar";
-import { interval, Subject, Subscription, takeUntil } from "rxjs";
-import { RouterLink } from "@angular/router";
+import { interval, map, Subject, Subscription, takeUntil } from "rxjs";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 
 const toolBarConfig: any = {
@@ -52,6 +52,7 @@ export class Users  {
         optional: true
     })
     private destroyRef = inject(DestroyRef)
+   
 
     toolBarConfig = toolBarConfig
     propEmail = new FormControl('', [
@@ -63,6 +64,13 @@ export class Users  {
 
     private usersRequest = toSignal(this.userService.getUsers())
     users = this.userService.usersFiltered
+
+   
+    // qpObject = computed(() => ({
+    //     query: this.qp()?.get('q'),
+    //     ext: this.qp()?.get('ext')
+    // }))
+
 
     async addStorage() {
         await this.storage?.put('test', 'contenu')

@@ -22,14 +22,19 @@ export class UserService {
   private url = inject(API_URL) + '/users'
   private _users = signal<User[]>([])
   private _search = signal('')
+  private _extSelected = signal('')
   readonly users = this._users.asReadonly()
   readonly search = this._search.asReadonly()
+  readonly extSelected = this._extSelected.asReadonly()
   usersFiltered = computed(() => {
-    return this.users().filter(user => user.name.includes(this.search()))
+    return this.users().filter(user => {
+      return user.name.includes(this.search()) && user.email.endsWith(this.extSelected())
+    })
   })
 
-  setSearch(val: string) {
+  setSearch(val: string, ext: string) {
     this._search.set(val)
+    this._extSelected.set(ext)
   }
 
   getUsers(): Observable<User[]> {

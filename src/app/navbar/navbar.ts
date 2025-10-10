@@ -1,28 +1,57 @@
-import { Component, computed, effect, inject, input, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, effect, inject, input, Input, linkedSignal, OnChanges, OnInit, signal, SimpleChanges } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UserService } from '../users/user.service';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
-  imports: [ReactiveFormsModule],
+  imports: [FormsModule],
   template: `
     <h1>{{ titleUppercase() }}</h1>
-    <input type="text" [formControl]="search">
+    <input type="text" [(ngModel)]="search">
+    <select [(ngModel)]="extSelected">
+      @for (ext of extensions() ; track ext) {
+        <option>{{ ext }}</option>
+      }
+    </select>
   `
 })
 export class Navbar {
   private userService = inject(UserService)
+  private route = inject(ActivatedRoute)
+  private router = inject(Router)
   title = input.required<string>()
   titleUppercase = computed(() => this.title()?.toUpperCase())
 
-  search = new FormControl()
+  extensions = signal(['tv', 'biz', 'net'])
+
+  qp = toSignal(this.route.queryParamMap.pipe(
+      map((queryParams) => {
+          return {
+              query: queryParams?.get('q'),
+              ext: queryParams?.get('ext')
+          }
+      })
+  ))
+
+  search = linkedSignal(() => this.qp()?.query ?? '')
+  extSelected = linkedSignal(() => this.qp()?.ext ?? '')
 
   constructor() {
-    this.search.valueChanges.subscribe((val) => {
-      this.userService.setSearch(val)
+    effect(() => {
+      this.userService.setSearch(this.search(), this.extSelected())
     })
     effect(() => {
-      console.log(this.title())
+       this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {
+          q: this.search(),
+          ext: this.extSelected()
+        },
+        replaceUrl: true
+       })
     })
   }
 }
