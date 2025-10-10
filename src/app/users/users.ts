@@ -9,7 +9,7 @@ import { AsyncPipe } from "@angular/common";
 import { Navbar } from "../navbar/navbar";
 import { interval, Subject, Subscription, takeUntil } from "rxjs";
 import { RouterLink } from "@angular/router";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 
 const toolBarConfig: any = {
     icon: 'dzdz',
@@ -61,13 +61,8 @@ export class Users  {
         
     ])
 
+    private usersRequest = toSignal(this.userService.getUsers())
     users = this.userService.usersFiltered
-
-    constructor() {
-       this.userService.getUsers().pipe(
-        takeUntilDestroyed()
-       ).subscribe()
-    }
 
     async addStorage() {
         await this.storage?.put('test', 'contenu')

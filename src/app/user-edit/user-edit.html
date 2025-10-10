@@ -1,0 +1,9 @@
+<h1>{{ user.value()?.name }}</h1>
+
+<p>{{ user.isLoading() }}</p>
+
+<p>{{ user.error() }}</p>
+
+<input type="text" [(ngModel)]="name">
+
+<p>value : {{ name() }}</p>

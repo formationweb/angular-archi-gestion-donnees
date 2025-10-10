@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { BehaviorSubject, combineLatest, interval, map, mergeMap, Observable, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, mergeMap, Observable, switchMap, tap } from 'rxjs';
 import { API_URL } from '../app.tokens';
 
 export interface User {
@@ -37,7 +37,15 @@ export class UserService {
       tap((users) => {
         this._users.set(users)
       }),
+      catchError((err) => {
+
+        throw err
+      })
     )
+  }
+  
+  getUser(id: string) {
+    return this.http.get<User>(this.url + '/' + id)
   }
 
   draft() {

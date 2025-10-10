@@ -12,7 +12,7 @@ import { UserService } from '../users/user.service';
 })
 export class Navbar {
   private userService = inject(UserService)
-  title = input<string>()
+  title = input.required<string>()
   titleUppercase = computed(() => this.title()?.toUpperCase())
 
   search = new FormControl()
